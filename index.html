@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Gumshoe Hub — Monthly GPS Mystery Game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#3b2413;--paper:#e8d5ae;--card:#f6ead0;--bronze:#4a2c17;--gold:#a97c2f;--dark:#241a12;--mut:#7a5c38;--red:#b5341f;--green:#2e5d3a;--ok:#2e7d4f}
+body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+header img{width:42px;height:42px;border-radius:10px;object-fit:cover}
+header .t{flex:1}header .t b{font-family:Georgia,serif;font-size:19px;display:block}
+header .t span{font-size:12px;color:var(--mut)}
+.iconbtn{background:var(--card);border:1px solid #e0d2b4;border-radius:50%;width:38px;height:38px;font-size:17px}
+main{padding:4px 14px 92px;max-width:640px;margin:auto}
+.page{display:none}.page.on{display:block}
+#page-home.on{display:flex;flex-direction:column;height:calc(100dvh - 150px);overflow:hidden}
+.featured{background:#f8eed6;color:var(--ink);border:1px solid #a97c2f;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(36,26,18,.25)}
+.featured .kick{font-size:11px;letter-spacing:2px;color:var(--red);font-weight:800;text-transform:uppercase}
+.featured h2{margin:6px 0 4px;font-size:23px}.featured p{margin:4px 0;font-size:13px;opacity:.9}
+.btn{background:var(--bronze);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;width:100%}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid #d9c9a3}
+.btn.small{width:auto;padding:9px 14px;font-size:13px}
+.tag{display:inline-block;background:#efe2c4;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin:2px 4px 2px 0}
+.featured .tag{background:#eef0dc;color:var(--green)}
+h3.sec{margin:14px 0 8px;font-size:15px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:stretch}
+.tile{background:var(--card);border:1px solid #e4d6b8;border-radius:14px;padding:10px;text-align:left;font-size:13px;font-weight:700;color:var(--ink)}
+.tile span{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:3px}
+.door{margin-top:10px;background:var(--card);border:2px solid rgba(181,52,31,.7);background:#f9e8c8;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink)}
+.door b{font-family:Georgia,serif;font-size:16px}.door span{display:block;font-size:12px;color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,250,240,.97);border-top:1px solid #e0d2b4;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;background:none;border:0;padding:9px 0 7px;font-size:11px;color:var(--mut)}
+nav button b{display:block;font-size:19px}nav button{text-transform:uppercase;font-weight:600}nav button.on{color:var(--red);font-weight:800;border-bottom:2px solid var(--red)}
+.banner{background:linear-gradient(150deg,#3a2a1a,#241a12);color:#f7ecd4;border-radius:18px;padding:18px;text-align:center;margin-bottom:12px}
+.banner h2{margin:0 0 4px}.banner p{margin:0;font-style:italic;color:var(--gold)}
+.chips{display:flex;gap:8px;margin:10px 0}.chips button{flex:1;padding:9px;border-radius:20px;border:1px solid #d9c9a3;background:var(--card);font-weight:700}
+.chips button.on{background:var(--bronze);color:#fff}
+.case{background:var(--card);border:1px solid #e4d6b8;border-radius:16px;padding:14px;margin:10px 0;width:100%;text-align:left;color:var(--ink)}
+.case h3{margin:2px 0 4px}.case p{margin:4px 0;font-size:13px;color:var(--mut)}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d9c9a3;border-radius:12px;font-size:15px;background:#fff;margin:6px 0 10px}
+.stop{background:var(--card);border:1px solid #e4d6b8;border-radius:16px;padding:14px;margin:10px 0}
+.stop.done{border-color:var(--ok)}.mut{color:var(--mut);font-size:13px}.ok{color:var(--ok);font-weight:800}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.badge{text-align:center;background:var(--card);border:1px solid #e4d6b8;border-radius:16px;padding:14px 6px;color:var(--ink)}
+.badge .medal{width:62px;height:62px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 35% 30%,#f3d98b,#b98a3e 70%);border:3px solid #8a6a35;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.badge.locked{opacity:.55}.badge.locked .medal{filter:grayscale(1)}
+.badge b{display:block;font-size:12px;margin-top:8px}.badge span{font-size:10px;color:var(--mut)}
+.plan{background:var(--card);border:1px solid #e4d6b8;border-radius:16px;padding:16px;margin:10px 0}
+.plan .price{font-family:Georgia,serif;font-size:26px}
+.modal{position:fixed;inset:0;background:rgba(20,14,8,.6);display:none;place-items:end center;z-index:20}
+.modal.on{display:grid}.sheet{background:var(--paper);width:100%;max-width:640px;max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--dark);color:#fff;padding:11px 18px;border-radius:24px;display:none;z-index:30;font-size:14px}
+</style></head><body>
+<header><img src="data:image/jpeg;base64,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" alt="The Gumshoe Hub logo">
+<div class="t"><b>The Gumshoe Hub</b><span id="status">Toronto · </span></div>
+<button class="iconbtn" onclick="go('cases')" aria-label="Search cases">⌕</button></header>
+<main>
+<section class="page on" id="page-home">
+ <button class="tile" style="background:#eef0dc;border-color:rgba(46,93,58,.6);margin-bottom:8px" onclick="go('cases')">🚶 Half of every month is Walkable — park once, 1–2 hours on foot. <span style="color:var(--green);font-weight:800">5 of 9 this month →</span></button>
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 class="sec" style="margin:2px 0 6px;font-size:20px">This Month 🧭</h3><button style="background:none;border:0;font-size:11px;letter-spacing:1px" onclick="go('cases')">VIEW ALL ›</button></div>
+ <div class="featured" id="featured"></div>
+ <h3 class="sec">Explore Areas</h3><div class="tiles" id="tiles"></div>
+ <button class="door" onclick="openSleuth()"><span style="font-size:26px">🕵️</span><span><b>My Sleuth</b><span>Make your own mystery for friends — get a share code</span></span></button>
+</section>
+<section class="page" id="page-cases">
+ <div class="banner"><h2>This Month in Toronto</h2><p>A new mystery, every month, in your city.</p></div>
+ <div class="chips"><button class="on" data-f="all" onclick="filterCases(this)">All 9</button>
+ <button data-f="walk" onclick="filterCases(this)">Walkable · park once</button>
+ <button data-f="city" onclick="filterCases(this)">City-wide · drive</button></div>
+ <p class="mut">Family-friendly mysteries at public places only. Free players pick 1 case this month; Premium plays all 9.</p>
+ <div id="caselist"></div>
+</section>
+<section class="page" id="page-board">
+ <h2 class="serif">Detective Board</h2><p class="mut">Subscriber topics and replies — no live chat here. Be kind; report anything inappropriate to admin.</p>
+ <input id="btitle" placeholder="New topic title"><textarea id="bbody" rows="3" placeholder="Share a tip, a get-together, or a question…"></textarea>
+ <button class="btn" onclick="postBoard()">Post topic</button><div id="boardlist"></div>
+</section>
+<section class="page" id="page-badges" style="background:radial-gradient(circle at 50% 0,#0d2b52,#04101f);color:#f6ead0;border-radius:18px;padding:16px">
+ <h2 class="serif">My Badges</h2><p class="mut">Follow the clues. Earn the badge. Earned badges are never lost.</p>
+ <div class="badges" id="badgelist"></div>
+</section>
+<section class="page" id="page-profile">
+ <h2 class="serif">Profile</h2>
+ <label>Detective name<input id="pname" placeholder="Your name"></label>
+ <label>Home area<select id="phome"></select></label>
+ <label>Mystery type<select id="ptype"><option>Historical</option><option>Random Riddles</option><option>Mixed Mysteries</option></select></label>
+ <p class="mut">A type switch takes effect the 1st of next month.</p>
+ <button class="btn" onclick="saveProfile()">Save</button>
+ <h3 class="sec">Plans</h3><div id="plans"></div>
+ <p class="mut serif" style="text-align:center">A new mystery, every month, in your city.<br>Follow the clues. Earn the badge.</p>
+ <p class="mut" style="text-align:center">The Gumshoe Hub v1.0.0 · Toronto first, Vancouver next</p>
+</section>
+</main>
+<nav id="tabs"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const CASES=[{"id": "CQ-TOR-053", "title": "The Pearl Button of Riverdale", "area": "Downtown & Around", "neighbourhood": "Riverdale", "difficulty": "easy", "est_walking_km": 1.6, "est_minutes": 40, "story_hook": "The pearl button appeared in a photograph with no owner. Its trail winds through Riverdale and the Downtown & Around area \u2014 solve each stop to recover it.", "walkable": false, "stops": [{"place": "Withrow Park", "lat": 43.685, "lng": -79.348, "clue": "A witness last saw the suspect near the park sign and mature trees. Stand where the public stands and read the scene.", "question": "What street or path name is shown on the nearest public sign?"}, {"place": "GreekTown - Pape and Danforth", "lat": 43.6855, "lng": -79.345, "clue": "The old map marks an X by the GreekTown banners and signs. Confirm you are there by answering what only a visitor can see.", "question": "How many letters are in the place name on its main sign?"}, {"place": "Danforth Avenue - Broadview intersection", "lat": 43.685, "lng": -79.358, "clue": "Rain or shine, the Danforth signs and bridge view keeps the secret. Find the detail the note describes.", "question": "What exact words appear on the main sign or plaque here?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the pearl button was hidden in plain sight in Riverdale all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-081", "title": "The Silver Compass of Harbourfront", "area": "Harbourfront/Waterfront", "neighbourhood": "Harbourfront", "difficulty": "easy", "est_walking_km": 0.8, "est_minutes": 29, "story_hook": "The silver compass vanished from a detective's desk. Its trail winds through Harbourfront and the Harbourfront/Waterfront area \u2014 solve each stop to recover it.", "walkable": true, "stops": [{"place": "Harbourfront Centre exterior", "lat": 43.6387, "lng": -79.3817, "clue": "Where the waterfront building and boardwalk can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "Toronto Island Ferry Terminal exterior", "lat": 43.64, "lng": -79.375, "clue": "Follow the detective's note to the place known for the ferry terminal sign. The next answer is hiding in plain sight.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}, {"place": "Jack Layton Ferry Terminal sign", "lat": 43.6405, "lng": -79.374, "clue": "A witness last saw the suspect near the terminal name sign. Stand where the public stands and read the scene.", "question": "What year, if any, is shown on the building, plaque, or sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the silver compass was hidden in plain sight in Harbourfront all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-142", "title": "The Old Photograph of University", "area": "Forest Hill/Casa Loma/Annex/Yorkville", "neighbourhood": "University", "difficulty": "easy", "est_walking_km": 1.5, "est_minutes": 39, "story_hook": "The old photograph was left behind after the last train. Its trail winds through University and the Forest Hill/Casa Loma/Annex/Yorkville area \u2014 solve each stop to recover it.", "walkable": false, "stops": [{"place": "University of Toronto - Royal Conservatory exterior", "lat": 43.667, "lng": -79.396, "clue": "Follow the detective's note to the place known for the conservatory building. The next answer is hiding in plain sight.", "question": "How many letters are in the place name on its main sign?"}, {"place": "Trinity-St. Paul's exterior", "lat": 43.6665, "lng": -79.408, "clue": "A witness last saw the suspect near the church facade. Stand where the public stands and read the scene.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "Annex - Bloor and Bathurst", "lat": 43.6655, "lng": -79.411, "clue": "The old map marks an X by the Annex shopfronts and signs. Confirm you are there by answering what only a visitor can see.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the old photograph was hidden in plain sight in University all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-214", "title": "The Ivory Chess Piece of Davisville", "area": "Midtown", "neighbourhood": "Davisville", "difficulty": "easy", "est_walking_km": 1.3, "est_minutes": 36, "story_hook": "The ivory chess piece was hidden for safekeeping a century ago. Its trail winds through Davisville and the Midtown area \u2014 solve each stop to recover it.", "walkable": false, "stops": [{"place": "June Rowlands Park", "lat": 43.701, "lng": -79.399, "clue": "The old map marks an X by the park paths. Confirm you are there by answering what only a visitor can see.", "question": "What is the dominant colour of the main feature described in the clue?"}, {"place": "Davisville station area", "lat": 43.698, "lng": -79.396, "clue": "Rain or shine, the station entrance keeps the secret. Find the detail the note describes.", "question": "What street or path name is shown on the nearest public sign?"}, {"place": "Mount Pleasant Cemetery gates", "lat": 43.697, "lng": -79.388, "clue": "Where the cemetery gates can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "How many letters are in the place name on its main sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the ivory chess piece was hidden in plain sight in Davisville all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-231", "title": "The Brass Key of North York Centre", "area": "North York/Etobicoke", "neighbourhood": "North York Centre", "difficulty": "easy", "est_walking_km": 0.6, "est_minutes": 26, "story_hook": "The brass key vanished from a detective's desk. Its trail winds through North York Centre and the North York/Etobicoke area \u2014 solve each stop to recover it.", "walkable": true, "stops": [{"place": "Mel Lastman Square", "lat": 43.767, "lng": -79.413, "clue": "Where the square fountain and stage can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "North York Civic Centre exterior", "lat": 43.7675, "lng": -79.414, "clue": "Follow the detective's note to the place known for the civic building facade. The next answer is hiding in plain sight.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}, {"place": "Toronto Centre for the Arts exterior", "lat": 43.767, "lng": -79.411, "clue": "A witness last saw the suspect near the theatre facade. Stand where the public stands and read the scene.", "question": "What year, if any, is shown on the building, plaque, or sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the brass key was hidden in plain sight in North York Centre all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-331", "title": "The Tiny Lantern of Bendale", "area": "Scarborough", "neighbourhood": "Bendale", "difficulty": "easy", "est_walking_km": 1.3, "est_minutes": 36, "story_hook": "The tiny lantern vanished from a detective's desk. Its trail winds through Bendale and the Scarborough area \u2014 solve each stop to recover it.", "walkable": false, "stops": [{"place": "Bendale - Lawrence and McCowan", "lat": 43.75, "lng": -79.26, "clue": "Where the intersection signs can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What street or path name is shown on the nearest public sign?"}, {"place": "Thomson Memorial Park", "lat": 43.758, "lng": -79.262, "clue": "Follow the detective's note to the place known for the park paths and museum exterior. The next answer is hiding in plain sight.", "question": "How many letters are in the place name on its main sign?"}, {"place": "Scarborough Museum exterior", "lat": 43.7585, "lng": -79.261, "clue": "A witness last saw the suspect near the historic buildings. Stand where the public stands and read the scene.", "question": "What exact words appear on the main sign or plaque here?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the tiny lantern was hidden in plain sight in Bendale all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-361", "title": "The Tiny Lantern of City Centre", "area": "Mississauga", "neighbourhood": "City Centre", "difficulty": "easy", "est_walking_km": 0.6, "est_minutes": 26, "story_hook": "The tiny lantern vanished from a detective's desk. Its trail winds through City Centre and the Mississauga area \u2014 solve each stop to recover it.", "walkable": true, "stops": [{"place": "Mississauga Celebration Square", "lat": 43.593, "lng": -79.642, "clue": "Where the square stage and fountain can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "Art Gallery of Mississauga exterior", "lat": 43.5925, "lng": -79.6428, "clue": "Follow the detective's note to the place known for the gallery building. The next answer is hiding in plain sight.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}, {"place": "Hazel McCallion Central Library exterior", "lat": 43.5915, "lng": -79.6435, "clue": "A witness last saw the suspect near the library facade. Stand where the public stands and read the scene.", "question": "What year, if any, is shown on the building, plaque, or sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the tiny lantern was hidden in plain sight in City Centre all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-411", "title": "The Missing Bell of Pickering Centre", "area": "Pickering/Ajax/Whitby", "neighbourhood": "Pickering Centre", "difficulty": "easy", "est_walking_km": 0.6, "est_minutes": 26, "story_hook": "The missing bell vanished from a detective's desk. Its trail winds through Pickering Centre and the Pickering/Ajax/Whitby area \u2014 solve each stop to recover it.", "walkable": true, "stops": [{"place": "Pickering City Centre exterior", "lat": 43.835, "lng": -79.085, "clue": "Where the civic building facade can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "Esplanade Park Pickering", "lat": 43.836, "lng": -79.084, "clue": "Follow the detective's note to the place known for the park paths. The next answer is hiding in plain sight.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}, {"place": "Pickering Town Centre exterior", "lat": 43.834, "lng": -79.086, "clue": "A witness last saw the suspect near the mall exterior signs. Stand where the public stands and read the scene.", "question": "What year, if any, is shown on the building, plaque, or sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the missing bell was hidden in plain sight in Pickering Centre all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}, {"id": "CQ-TOR-461", "title": "The Glass Marble of Downtown Brampton", "area": "Brampton", "neighbourhood": "Downtown Brampton", "difficulty": "easy", "est_walking_km": 0.6, "est_minutes": 26, "story_hook": "The glass marble vanished from a detective's desk. Its trail winds through Downtown Brampton and the Brampton area \u2014 solve each stop to recover it.", "walkable": true, "stops": [{"place": "Brampton City Hall exterior", "lat": 43.685, "lng": -79.76, "clue": "Where the city hall facade can be seen, look closely \u2014 the trail begins with what is written, counted, or coloured here.", "question": "What exact words appear on the main sign or plaque here?"}, {"place": "Peel Art Gallery Museum exterior", "lat": 43.684, "lng": -79.7595, "clue": "Follow the detective's note to the place known for the museum facade. The next answer is hiding in plain sight.", "question": "How many of the main repeated features (lamps, benches, columns, or sculptures) are visible from the public path?"}, {"place": "Rose Theatre Brampton exterior", "lat": 43.686, "lng": -79.758, "clue": "A witness last saw the suspect near the theatre facade. Stand where the public stands and read the scene.", "question": "What year, if any, is shown on the building, plaque, or sign?"}], "final": "Combine the first letter or number from each verified stop answer, in order, to form the case code. Enter it at the final stop to close the case.", "ending": "The code opens the detective's case file: the glass marble was hidden in plain sight in Downtown Brampton all along, waiting for a sleuth who walks the city. Case closed \u2014 badge earned."}], ADMIN_EMAIL="jjlyford@gmail.com"; // admin placeholder — change before launch
+const AREAS=[...new Set(CASES.map(c=>c.area))];
+let S=JSON.parse(localStorage.getItem('gumshoe1')||'{}');
+S.done=S.done||{};S.answers=S.answers||{};S.badges=S.badges||[];S.board=S.board||[
+ {t:"Welcome, detectives!",b:"Toronto is our first city. Half of each month's cases are walkable — park once and solve on foot.",r:[]},
+ {t:"Scarborough get-together",b:"Planning a group walk for this month's case. Who is in?",r:[]}];
+S.home=S.home||"Scarborough";S.name=S.name||"";S.mine=S.mine||[];
+const save=()=>localStorage.setItem('gumshoe1',JSON.stringify(S));
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const month=new Date().toLocaleString('en-CA',{month:'long'});
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+const TABS=[['home','⌂','Home'],['cases','🗂','Cases'],['board','📌','Board'],['badges','🏅','Badges'],['profile','👤','Profile']];
+$('tabs').innerHTML=TABS.map(t=>`<button id="tab-${t[0]}" onclick="go('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('');
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$('page-'+p).classList.add('on');
+ TABS.forEach(t=>$('tab-'+t[0]).classList.toggle('on',t[0]===p));window.scrollTo(0,0)}
+function tag(c){return `<span class="tag">${c.walkable?'Walkable · park once':'City-wide · drive'}</span><span class="tag">${c.difficulty}</span><span class="tag">${c.est_walking_km} km · ~${c.est_minutes} min</span>`}
+function homeCase(){return CASES.find(c=>c.area===S.home)||CASES[0]}
+function renderHome(){$('status').textContent=S.home+' · '+month;const c=homeCase();
+ $('featured').innerHTML=`<div style="float:right" class="tag">CASE NO. 221B</div><div class="kick">Featured case · ${esc(c.area)}</div><h2>${esc(c.title)}</h2><p>${esc(c.story_hook)}</p>${tag(c)}
+ <button class="btn" style="margin-top:10px" onclick="openCase('${c.id}')">Start →</button>`;
+ $('tiles').innerHTML=AREAS.filter(a=>a!==S.home).map(a=>{const k=CASES.find(c=>c.area===a);
+  return `<button class="tile" onclick="openCase('${k.id}')">${esc(a)}<span>${k.walkable?'Walkable · park once':'City-wide · drive'} · ${esc(k.title)}</span></button>`}).join('')}
+let filter='all';
+function filterCases(b){filter=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));renderCases()}
+function renderCases(){$('caselist').innerHTML=CASES.filter(c=>filter==='all'||(filter==='walk')===c.walkable).map(c=>
+ `<button class="case" onclick="openCase('${c.id}')"><span class="mut">${esc(c.area)}</span><h3>${esc(c.title)}</h3>${tag(c)}
+ <p>${esc(c.story_hook)}</p>${S.badges.includes(c.id)?'<span class="ok">✓ Solved — badge earned</span>':''}</button>`).join('')}
+function dist(a,b,c,d){const R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
+ const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+async function gps(){try{const G=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
+ if(G){await G.requestPermissions();const p=await G.getCurrentPosition({enableHighAccuracy:true});
+  return{lat:p.coords.latitude,lng:p.coords.longitude}}
+ return await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(
+  p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),rej,{enableHighAccuracy:true,timeout:15000}))}
+ catch(e){return null}}
+let cur=null;
+function openCase(id){cur=CASES.find(c=>c.id===id);const c=cur;
+ $('sheet').innerHTML=`<button class="btn alt small" onclick="closeModal()">← Back</button>
+ <h2 class="serif">${esc(c.title)}</h2><p class="mut">${esc(c.area)} · ${month}</p>${tag(c)}<p>${esc(c.story_hook)}</p>
+ <p class="mut">Check in by GPS within 25 m of each stop, then answer. If a clue point has changed or you cannot find the answer, send a photo from the exact spot — you still get the points, instantly.</p>
+ ${c.stops.map((s,i)=>stopHtml(c,s,i)).join('')}
+ <div class="stop"><h3>Final code</h3><p>${esc(c.final)}</p>
+ <input id="finalcode" placeholder="Enter the case code"><button class="btn" onclick="finishCase()">Close the case</button>
+ <p id="finalmsg"></p></div>`;
+ $('modal').classList.add('on')}
+function stopHtml(c,s,i){const key=c.id+':'+i,done=S.done[key];
+ return `<div class="stop ${done?'done':''}" id="stop-${i}"><b>Stop ${i+1} · ${esc(s.place)}</b>
+ <p>${esc(s.clue)}</p><p><b>${esc(s.question)}</b></p>
+ ${done?`<p class="ok">✓ Checked in — answer recorded: ${esc(S.answers[key]||'photo credit')}</p>`:
+ `<button class="btn small" onclick="checkIn(${i})">📍 GPS check-in (25 m)</button> <span class="mut" id="gps-${i}"></span>
+ <input id="ans-${i}" placeholder="Your answer" disabled>
+ <button class="btn small" id="ansbtn-${i}" disabled onclick="answer(${i})">Submit answer</button>
+ <p class="mut">Clue changed or answer missing? <label style="text-decoration:underline;cursor:pointer">Send photo for instant credit
+ <input type="file" accept="image/*" capture="environment" style="display:none" onchange="photoCredit(${i},this)"></label></p>`}</div>`}
+async function checkIn(i){const s=cur.stops[i],el=$('gps-'+i);el.textContent='Finding you…';
+ const p=await gps();if(!p){el.textContent='Location unavailable — allow location, or use photo credit below.';return}
+ const d=Math.round(dist(p.lat,p.lng,s.lat,s.lng));
+ if(d<=25){el.innerHTML='<span class="ok">✓ You are here ('+d+' m)</span>';$('ans-'+i).disabled=false;$('ansbtn-'+i).disabled=false}
+ else el.textContent='You are about '+d+' m away — get within 25 m to check in.'}
+function answer(i){const v=$('ans-'+i).value.trim();if(!v)return toast('Type your answer first');
+ S.done[cur.id+':'+i]=1;S.answers[cur.id+':'+i]=v;save();toast('Stop complete ✓');openCase(cur.id)}
+async function photoCredit(i,input){const p=await gps();const s=cur.stops[i];
+ const body=encodeURIComponent(`Case: ${cur.title}\nStop ${i+1}: ${s.place}\nPlayer GPS: ${p?p.lat+', '+p.lng:'unavailable'}\nClue spot: ${s.lat}, ${s.lng}\nPhoto attached by player (attach it in your mail app). Please adjust this clue for future players.`);
+ location.href=`mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent('Gumshoe Hub clue photo — '+cur.title+' stop '+(i+1))}&body=${body}`;
+ S.done[cur.id+':'+i]=1;S.answers[cur.id+':'+i]='photo credit';save();
+ toast('Instant credit ✓ — points are yours');setTimeout(()=>openCase(cur.id),600)}
+function finishCase(){const c=cur,all=c.stops.every((s,i)=>S.done[c.id+':'+i]);
+ if(!all)return $('finalmsg').textContent='Finish every stop first — check in or use photo credit at each one.';
+ if(!$('finalcode').value.trim())return $('finalmsg').textContent='Enter the case code from your stop answers.';
+ if(!S.badges.includes(c.id))S.badges.push(c.id);save();renderCases();renderBadges();renderHome();
+ $('sheet').innerHTML=`<div style="text-align:center;padding:20px 0"><div style="font-size:64px">🏅</div>
+ <h2 class="serif">Case closed!</h2><p>${esc(c.ending)}</p><p class="ok">Badge earned: ${esc(c.title)} · Canada 🇨🇦</p>
+ <button class="btn" onclick="closeModal();go('badges')">See my badges</button></div>`}
+function closeModal(){$('modal').classList.remove('on')}
+const SPECIAL=[['Founding Detective','Be one of the first 100 detectives'],['Monthly Champion','Top detective this month'],
+['Perfect Month','Solve all 9 cases in a month'],['All Areas','Solve a case in every Toronto area'],
+['Multi-City Explorer','Solve a case outside your home city'],['Cold Case Reopened','Solve a returning classic case'],
+['Night Owl','Check in after dark'],['First Solver','First to solve a new case'],
+['3-Month Streak','Solve a case 3 months in a row'],['My Sleuth Maker','Set up and complete your own mystery'],
+['Canada','Solve one case in Canada'],['Border Crosser','Solve a case in another country']];
+function renderBadges(){const earned=new Set(S.badges);
+ let h=CASES.map(c=>`<button class="badge ${earned.has(c.id)?'':'locked'}" onclick="badgeInfo('${esc(c.title)}','Solve “${esc(c.title)}” in ${esc(c.area)}.',${earned.has(c.id)})">
+ <div class="medal">🎩</div><b>${esc(c.title)}</b><span>${esc(c.area)} · Canada</span></button>`).join('');
+ h+=SPECIAL.map(b=>{const has=(b[0]==='Canada'&&earned.size>0)||(b[0]==='My Sleuth Maker'&&S.mine.length>0);
+  return `<button class="badge ${has?'':'locked'}" onclick="badgeInfo('${b[0]}','${b[1]}.',${has})">
+  <div class="medal">★</div><b>${b[0]}</b><span>${b[1]}</span></button>`}).join('');
+ $('badgelist').innerHTML=h}
+function badgeInfo(t,how,has){$('sheet').innerHTML=`<div style="text-align:center">
+ <div style="font-size:90px;${has?'':'filter:grayscale(1);opacity:.5'}">🏅</div><h2 class="serif">${t}</h2>
+ <p>${has?'Earned — kept forever.':'Not earned yet.'}</p><p class="mut">How to earn: ${how}</p>
+ <button class="btn" onclick="closeModal()">Close</button></div>`;$('modal').classList.add('on')}
+function renderBoard(){$('boardlist').innerHTML=S.board.map((p,i)=>`<div class="case"><h3>${esc(p.t)}</h3><p>${esc(p.b)}</p>
+ ${p.r.map(r=>`<p>↳ ${esc(r)}</p>`).join('')}<input id="rep-${i}" placeholder="Reply…">
+ <button class="btn small alt" onclick="reply(${i})">Reply</button></div>`).join('')}
+function postBoard(){const t=$('btitle').value.trim(),b=$('bbody').value.trim();if(!t||!b)return toast('Add a title and message');
+ S.board.unshift({t,b,r:[]});save();$('btitle').value=$('bbody').value='';renderBoard();toast('Posted ✓')}
+function reply(i){const v=$('rep-'+i).value.trim();if(!v)return;S.board[i].r.push(v);save();renderBoard()}
+const PLANS=[['Free','$0','Pick 1 of the 9 cases each month in your home city.'],
+['Premium','$4.99/month','All 9 cases every month in your home city, catch-up on missed months, badges earnable for 12 months.'],
+['Premium Yearly','$49.99/year','Every city, including out of country, with catch-up.'],
+['Family / Team','$9.99/month','Play together as a family or team.']];
+$('plans').innerHTML=PLANS.map(p=>`<div class="plan"><b>${p[0]}</b><div class="price">${p[1]}</div>
+<p class="mut">${p[2]}</p><button class="btn small" onclick="toast('Subscriptions open at launch — this build is for testing')">Choose ${p[0]}</button></div>`).join('');
+function openSleuth(){$('sheet').innerHTML=`<button class="btn alt small" onclick="closeModal()">← Back</button>
+ <h2 class="serif">My Sleuth</h2><p class="mut">Make your own mystery: 2–8 stops, a clue and hidden answer at each, and a final code. Friends join with your 6-character share code and check in by GPS. You may offer prizes for 1st, 2nd, 3rd place. Players earn no badge — you earn the My Sleuth Maker badge.</p>
+ <input id="ms-title" placeholder="Mystery title"><div id="ms-stops"></div>
+ <button class="btn alt" onclick="addStop()">+ Add a stop</button>
+ <input id="ms-code" placeholder="Final code"><input id="ms-prize" placeholder="Prize note (optional, hidden surprise is fine)">
+ <button class="btn" style="margin-top:8px" onclick="createSleuth()">Create & get share code</button>
+ <h3 class="sec">Join a friend's mystery</h3><input id="ms-join" placeholder="6-character code" maxlength="6">
+ <button class="btn alt" onclick="joinSleuth()">Join</button><div id="ms-mine"></div>`;
+ $('modal').classList.add('on');addStop();addStop();renderMine()}
+function addStop(){const n=document.querySelectorAll('.ms-stop').length;if(n>=8)return toast('Maximum 8 stops');
+ const d=document.createElement('div');d.className='stop ms-stop';
+ d.innerHTML=`<b>Stop ${n+1}</b><input class="ms-place" placeholder="Place (public place only)">
+ <input class="ms-clue" placeholder="Clue / question"><input class="ms-ans" placeholder="Hidden answer">
+ <button class="btn small alt" onclick="pinHere(this)">📍 Pin my GPS here</button> <span class="mut ms-gps"></span>`;
+ $('ms-stops').appendChild(d)}
+async function pinHere(b){const p=await gps();const s=b.parentElement.querySelector('.ms-gps');
+ if(p){b.dataset.lat=p.lat;b.dataset.lng=p.lng;s.textContent='Pinned: '+p.lat.toFixed(5)+', '+p.lng.toFixed(5)}
+ else s.textContent='Location unavailable'}
+function createSleuth(){const t=$('ms-title').value.trim();const stops=[...document.querySelectorAll('.ms-stop')].map(d=>({
+ place:d.querySelector('.ms-place').value.trim(),clue:d.querySelector('.ms-clue').value.trim(),
+ ans:d.querySelector('.ms-ans').value.trim()}));
+ if(!t||stops.length<2||stops.some(s=>!s.place||!s.clue||!s.ans))return toast('Title plus 2 complete stops needed');
+ const code=Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+ S.mine.unshift({t,code,stops,final:$('ms-code').value.trim(),prize:$('ms-prize').value.trim()});save();renderBadges();renderMine();
+ toast('Share code: '+code)}
+function renderMine(){const el=$('ms-mine');if(!el)return;
+ el.innerHTML=S.mine.map(m=>`<div class="case"><h3>${esc(m.t)}</h3><p>Share code: <b>${m.code}</b> · ${m.stops.length} stops</p>
+ <button class="btn small" onclick="shareCode('${m.code}','${esc(m.t)}')">Share code</button></div>`).join('')}
+async function shareCode(code,t){const text=`Join my Gumshoe Hub mystery “${t}” — code ${code}`;
+ if(navigator.share)try{await navigator.share({text})}catch(e){}
+ else{await navigator.clipboard.writeText(text).catch(()=>{});toast('Copied: '+code)}}
+function joinSleuth(){const c=$('ms-join').value.trim().toUpperCase();if(c.length!==6)return toast('Enter the 6-character code');
+ const m=S.mine.find(x=>x.code===c);
+ toast(m?'Joined “'+m.t+'” ✓':'Code saved — mysteries sync when accounts launch')}
+$('phome').innerHTML=AREAS.map(a=>`<option ${a===S.home?'selected':''}>${esc(a)}</option>`).join('');
+$('pname').value=S.name;
+function saveProfile(){S.name=$('pname').value.trim();S.home=$('phome').value;save();renderHome();toast('Saved ✓')}
+renderHome();renderCases();renderBadges();renderBoard();go('home');
+</script></body></html>
