@@ -2250,15 +2250,19 @@ workflows:
           B64
           # Full icon set (build1 single-size icon showed blank in App Store Connect):
           # generate every required size from the 1024 master and force the asset name.
-          for spec in "20 2" "20 3" "29 2" "29 3" "40 2" "40 3" "60 2" "60 3"; do
+          for spec in "20 2" "20 3" "29 2" "29 3" "40 2" "40 3" "60 2" "60 3" "20 1" "29 1" "40 1" "76 1" "76 2"; do
             set -- $spec; px=$(( $1 * $2 ))
             sips -z $px $px "$ICONSET/icon-1024.png" --out "$ICONSET/icon-$1@$2x.png" >/dev/null
           done
+          sips -z 167 167 "$ICONSET/icon-1024.png" --out "$ICONSET/icon-83.5@2x.png" >/dev/null
           python3 - <<'PYEOF'
           import json,pathlib,re
           iconset=pathlib.Path("ios/App/App/Assets.xcassets/AppIcon.appiconset")
           imgs=[{"filename":f"icon-{sz}@{sc}x.png","idiom":"iphone","scale":f"{sc}x","size":f"{sz}x{sz}"}
                 for sz,sc in [(20,2),(20,3),(29,2),(29,3),(40,2),(40,3),(60,2),(60,3)]]
+          imgs += [{"filename":f"icon-{sz}@{sc}x.png","idiom":"ipad","scale":f"{sc}x","size":f"{sz}x{sz}"}
+                for sz,sc in [(20,1),(20,2),(29,1),(29,2),(40,1),(40,2),(76,1),(76,2)]]
+          imgs.append({"filename":"icon-83.5@2x.png","idiom":"ipad","scale":"2x","size":"83.5x83.5"})
           imgs.append({"filename":"icon-1024.png","idiom":"ios-marketing","scale":"1x","size":"1024x1024"})
           (iconset/"Contents.json").write_text(json.dumps({"images":imgs,"info":{"author":"xcode","version":1}}))
           f=pathlib.Path("ios/App/App.xcodeproj/project.pbxproj"); t=f.read_text()
