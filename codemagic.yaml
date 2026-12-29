@@ -1,4 +1,4 @@
-# The Gumshoe Hub build 1 / v1.0.0 (Dec 26, 2026). Modeled on PWG fix55 yaml.
+# The Gumshoe Hub build 5 / v1.0.4 (Dec 29, 2026). Modeled on PWG fix55 yaml.
 # Bundle ca.lyford.gumshoehub. xcode: latest (April 2027 SDK ready).
 # FIRST BUILD SETUP: new GitHub repo with index.html + codemagic.yaml +
 # package.json (any Capacitor 8) at root; new Codemagic app from that repo;
@@ -25,7 +25,7 @@ workflows:
           python3 - <<'PYEOF'
           import json, pathlib
           f = pathlib.Path("package.json")
-          p = json.loads(f.read_text()) if f.exists() else {"name":"gumshoe-hub","private":True,"version":"1.0.0"}
+          p = json.loads(f.read_text()) if f.exists() else {"name":"gumshoe-hub","private":True,"version":"1.0.4"}
           d = p.setdefault("dependencies", {}); dev = p.setdefault("devDependencies", {})
           d.pop("@capacitor/android", None)
           d.update({"@capacitor/core":"8.7.1","@capacitor/ios":"8.7.1","@capacitor/app":"8.1.2",
@@ -73,10 +73,10 @@ workflows:
           python3 - <<'PYEOF'
           import pathlib,re
           f=pathlib.Path("ios/App/App.xcodeproj/project.pbxproj"); t=f.read_text()
-          t,n=re.subn(r"MARKETING_VERSION = [0-9.]+;","MARKETING_VERSION = 1.0.0;",t); f.write_text(t)
-          assert "MARKETING_VERSION = 1.0.0;" in f.read_text(); print("version 1.0.0 set")
+          t,n=re.subn(r"MARKETING_VERSION = [0-9.]+;","MARKETING_VERSION = 1.0.4;",t); f.write_text(t)
+          assert "MARKETING_VERSION = 1.0.4;" in f.read_text(); print("version 1.0.4 set")
           PYEOF
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.4" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Gumshoe Hub" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Gumshoe Hub" "$PLIST"
           for pair in \
             "NSLocationWhenInUseUsageDescription|The Gumshoe Hub uses your location to check you in at clue spots within 25 metres." \
@@ -2248,9 +2248,29 @@ workflows:
           Ihr4mvL5fE++t6c319OT9Pb0rBlaM7RmaN2awbVr+tYM9W9Yv2bt2qEN6wY2bexbt3btmnXrhtev7R/I5wRAqXIUI2BF9ygi7hZC
           MFMAIi4CIIoEkYCpbJ4yuyCsMDsOnzMAKD+twQCgqlNrxQKAWo2MC58LVM//AxNSkPZgCO7JAAAAAElFTkSuQmCC
           B64
-          cat > "$ICONSET/Contents.json" <<'JSON'
-          {"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
-          JSON
+          # Full icon set (build1 single-size icon showed blank in App Store Connect):
+          # generate every required size from the 1024 master and force the asset name.
+          for spec in "20 2" "20 3" "29 2" "29 3" "40 2" "40 3" "60 2" "60 3"; do
+            set -- $spec; px=$(( $1 * $2 ))
+            sips -z $px $px "$ICONSET/icon-1024.png" --out "$ICONSET/icon-$1@$2x.png" >/dev/null
+          done
+          python3 - <<'PYEOF'
+          import json,pathlib,re
+          iconset=pathlib.Path("ios/App/App/Assets.xcassets/AppIcon.appiconset")
+          imgs=[{"filename":f"icon-{sz}@{sc}x.png","idiom":"iphone","scale":f"{sc}x","size":f"{sz}x{sz}"}
+                for sz,sc in [(20,2),(20,3),(29,2),(29,3),(40,2),(40,3),(60,2),(60,3)]]
+          imgs.append({"filename":"icon-1024.png","idiom":"ios-marketing","scale":"1x","size":"1024x1024"})
+          (iconset/"Contents.json").write_text(json.dumps({"images":imgs,"info":{"author":"xcode","version":1}}))
+          f=pathlib.Path("ios/App/App.xcodeproj/project.pbxproj"); t=f.read_text()
+          if "ASSETCATALOG_COMPILER_APPICON_NAME" in t:
+              t=re.sub(r"ASSETCATALOG_COMPILER_APPICON_NAME = [^;]+;","ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;",t)
+          else:
+              t=t.replace("PRODUCT_BUNDLE_IDENTIFIER","ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;\n\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER")
+          f.write_text(t)
+          assert "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;" in f.read_text()
+          for i in imgs: assert (iconset/i["filename"]).exists(), i
+          print("app icon set complete:",len(imgs),"sizes, AppIcon forced")
+          PYEOF
       - name: Verify Swift Package Manager setup
         script: |
           test -f ios/App/CapApp-SPM/Package.swift || { echo "MISSING CapApp-SPM"; exit 1; }
